@@ -18,7 +18,8 @@ export type ShareDecodeResult =
   | { ok: false; error: ShareDecodeError };
 
 export interface ShareOptions {
-  includeNames: boolean;
+  /** Include activity titles. The calendar name is always shared. */
+  includeTitles: boolean;
   name?: string;
 }
 
@@ -26,7 +27,7 @@ export function buildSharedCalendar(
   person: Person,
   options: ShareOptions,
 ): SharedCalendar {
-  const includeNames = options.includeNames;
+  const includeTitles = options.includeTitles;
   const sharedName = (
     options.name?.trim() ||
     person.name.trim() ||
@@ -36,9 +37,9 @@ export function buildSharedCalendar(
   return {
     v: 1,
     id: person.originId,
-    ...(includeNames ? { name: sharedName } : {}),
+    name: sharedName,
     events: person.events.map((event) => ({
-      ...(includeNames && event.title?.trim()
+      ...(includeTitles && event.title?.trim()
         ? { title: event.title.trim().slice(0, 80) }
         : {}),
       status: event.status,

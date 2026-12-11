@@ -106,6 +106,9 @@ function ImportCalendar({
     people.find((person) => person.originId === calendar.id) ?? null;
   const [name, setName] = useState(calendar.name ?? "");
   const anonymous = !calendar.name;
+  const hasTitles = calendar.events.some(
+    (event) => event.title !== undefined,
+  );
 
   useEffect(() => {
     setName(calendar.name ?? "");
@@ -160,7 +163,9 @@ function ImportCalendar({
                 .{" "}
                 {anonymous
                   ? "Solo horarios y estados."
-                  : "Incluye nombre y títulos."}
+                  : hasTitles
+                    ? "Incluye el nombre y los títulos."
+                    : "Incluye el nombre, sin títulos de actividades."}
               </p>
             </div>
           </div>
@@ -192,12 +197,21 @@ function ImportCalendar({
                 sus actividades. Se importan solo los horarios y los estados.
               </span>
             </div>
-          ) : (
+          ) : hasTitles ? (
             <div className="privacy-note">
               <IconLink size={15} />
               <span>
-                El nombre y los títulos viajan dentro del link. Si actualizás
-                este calendario más adelante, se reemplazan sus actividades.
+                El nombre del calendario y los títulos viajan dentro del link.
+                Si actualizás este calendario más adelante, se reemplazan sus
+                actividades.
+              </span>
+            </div>
+          ) : (
+            <div className="privacy-note">
+              <IconLock size={15} />
+              <span>
+                El link incluye el nombre del calendario, pero no los títulos de
+                las actividades. Se importan solo los horarios y los estados.
               </span>
             </div>
           )}

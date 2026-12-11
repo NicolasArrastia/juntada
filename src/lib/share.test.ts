@@ -48,7 +48,7 @@ const person: Person = {
 describe("sharing codec", () => {
   it("round-trips a named calendar", () => {
     const code = encodeSharedCalendar(person, {
-      includeNames: true,
+      includeTitles: true,
       name: "Julio en el trabajo",
     });
     const decoded = decodeSharedCalendar(code);
@@ -61,20 +61,26 @@ describe("sharing codec", () => {
     expect(decoded.calendar.events[1]?.schedule.kind).toBe("annual");
   });
 
-  it("strips names and activity titles in anonymous mode", () => {
+  it("keeps the calendar name but hides activity titles when asked", () => {
     const payload = buildSharedCalendar(person, {
-      includeNames: false,
-      name: "No debería viajar",
+      includeTitles: false,
+      name: "Julio en el trabajo",
     });
-    expect(payload.name).toBeUndefined();
+    expect(payload.name).toBe("Julio en el trabajo");
     expect(payload.events.every((event) => event.title === undefined)).toBe(true);
+    expect(
+      buildSharedCalendar(person, { includeTitles: false }).name,
+    ).toBe("Julio");
 
     const decoded = decodeSharedCalendar(
-      encodeSharedCalendar(person, { includeNames: false }),
+      encodeSharedCalendar(person, {
+        includeTitles: false,
+        name: "Julio en el trabajo",
+      }),
     );
     expect(decoded.ok).toBe(true);
     if (!decoded.ok) return;
-    expect(decoded.calendar.name).toBeUndefined();
+    expect(decoded.calendar.name).toBe("Julio en el trabajo");
     expect(decoded.calendar.events[0]?.status).toBe("busy");
     expect(decoded.calendar.events[0]?.title).toBeUndefined();
   });
@@ -163,7 +169,7 @@ describe("sharing codec", () => {
     };
 
     const decoded = decodeSharedCalendar(
-      encodeSharedCalendar(splitPerson, { includeNames: true }),
+      encodeSharedCalendar(splitPerson, { includeTitles: true }),
     );
     expect(decoded.ok).toBe(true);
     if (!decoded.ok) return;
@@ -248,7 +254,7 @@ describe("sharing codec", () => {
   });
 
   it("parses import hashes with encoded plus signs", () => {
-    const code = encodeSharedCalendar(person, { includeNames: true });
+    const code = encodeSharedCalendar(person, { includeTitles: true });
     const encodedHash = `#/importar?c=${encodeURIComponent(code)}`;
     const result = parseImportHash(encodedHash);
     expect(result).toEqual({ kind: "import", code });

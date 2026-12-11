@@ -543,12 +543,11 @@ Siempre explica qué se pierde y usa un botón rojo explícito. Nunca borra con 
 1. Desde la barra superior: elegir una persona para compartir.
    Desde la tarjeta de una persona: se saltea la elección.
 2. Opciones:
-   - **Incluir nombres** (switch, activado por defecto).
-     Incluye el nombre visible y los títulos de las actividades.
-     Si se desactiva, el código lleva solo horarios y estados: sin nombre de persona
-     ni títulos de actividades.
-   - **Nombre para enviar** (solo si se incluyen nombres). Precargado con el nombre
-     de la persona; editable sin modificar el nombre local.
+   - **Incluir títulos de actividades** (switch, activado por defecto).
+     Si se desactiva, el código lleva horarios y estados sin títulos de actividades.
+     El nombre del calendario se comparte siempre.
+   - **Nombre para enviar**. Precargado con el nombre de la persona; editable sin
+     modificar el nombre local. Siempre viaja en el link.
 3. Botón "Copiar link". Se compone el código, se comprime y se copia.
 4. Se muestra el link en un campo de solo lectura, con opción de copiar otra vez.
 5. Si el portapapeles falla, el link queda visible y seleccionable con un mensaje claro.
@@ -560,7 +559,8 @@ https://<host>/<base>/#/importar?c=<datos-comprimidos>
 ```
 
 El nombre no viaja como parámetro aparte: va dentro del código. Así no se puede
-desincronizar el nombre de los datos y se puede omitir por completo en modo anónimo.
+desincronizar el nombre de los datos. Los links viejos sin nombre se siguen leyendo
+y piden un nombre al importar.
 El código usa LZString `compressToEncodedURIComponent`, seguro para URLs.
 
 ### Payload
@@ -569,9 +569,9 @@ El código usa LZString `compressToEncodedURIComponent`, seguro para URLs.
 interface SharedCalendar {
   v: 1;
   id: string;          // originId de la persona
-  name?: string;       // ausente en modo anónimo
+  name?: string;       // siempre presente en links nuevos; opcional por compatibilidad
   events: Array<{
-    title?: string;    // ausente en modo anónimo
+    title?: string;    // ausente si se ocultaron los títulos
     status: EventStatus;
     schedule: Schedule;
   }>;
@@ -579,14 +579,15 @@ interface SharedCalendar {
 ```
 
 - `v` permite migraciones futuras.
-- El modo anónimo elimina nombre y títulos antes de comprimir.
+- El switch de títulos elimina solo los títulos antes de comprimir; el nombre queda.
 - Los IDs de eventos no se comparten; se regeneran al importar.
 - El código no se firma: es un transporte, no una fuente de confianza.
 
 ### Privacidad y seguridad
 
 - El link contiene datos de calendario. Cualquiera que lo tenga puede leerlos.
-- La UI lo advierte antes de copiar cuando se incluyen nombres.
+- El nombre del calendario siempre viaja en el link.
+- La UI lo advierte antes de copiar cuando se incluyen títulos.
 - Al importar, no se ejecuta nada del payload: se valida y se reconstruyen objetos.
 - Límites de importación: payload comprimido máx. 64 KB, hasta 300 actividades,
   nombre ≤ 40, título ≤ 80, valores de horario y fechas válidos, tipos de recurrencia
@@ -801,7 +802,7 @@ juntadita/
 - [ ] Semana muestra 48 franjas y detalle por persona.
 - [ ] Colores, tramas y conteos representan todas las combinaciones.
 - [ ] Detalle de día y de franja.
-- [ ] Compartir con nombres y sin nombres; el modo anónimo no incluye título ni nombre.
+- [ ] Compartir con o sin títulos de actividades; el nombre del calendario viaja siempre.
 - [ ] Copiar link; fallback manual.
 - [ ] Abrir link: vista previa, cancelar, agregar.
 - [ ] Importar dos veces el mismo calendario ofrece actualizar.
@@ -824,7 +825,7 @@ juntadita/
 | Ambigüedad "incierto" vs "complicado" | Etiquetas con microcopy y leyenda siempre disponible |
 | Exceso de colores | Color por peor estado + patrón + conteo; paleta funcional acotada |
 | Grilla semanal difícil en móvil | Scroll horizontal, columna fija y detalle táctil |
-| Nombres visibles en link anónimo | El modo sin nombres elimina nombre y títulos antes de comprimir |
+| Títulos privados en link compartido | El switch de títulos los elimina antes de comprimir; el nombre del calendario se mantiene |
 | Cálculo costoso en vista anual | Motor puro memoizado; volumen esperado bajo |
 | Fechas y DST | Fechas locales `YYYY-MM-DD`; diferencia de días en UTC |
 
@@ -839,7 +840,7 @@ La app está terminada cuando una persona puede:
 3. Ver en el mes, la semana y el año los horarios posibles, los inciertos y los
    complicados, con una leyenda clara.
 4. Ocultar a alguien y ver el cambio inmediato.
-5. Compartir su calendario con o sin nombres.
+5. Compartir su calendario con o sin títulos de actividades.
 6. Abrir un link compartido, entender qué contiene y agregarlo a su colección.
 7. Usarla cómodamente con teclado, en pantalla chica y en pantalla grande.
 8. Recargar sin perder nada.

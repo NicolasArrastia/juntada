@@ -37,7 +37,7 @@ export function ShareSheet({
   );
   const selectedPerson =
     people.find((person) => person.id === selectedId) ?? null;
-  const [includeNames, setIncludeNames] = useState(true);
+  const [includeTitles, setIncludeTitles] = useState(true);
   const [shareName, setShareName] = useState(selectedPerson?.name ?? "");
   const [link, setLink] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -49,7 +49,7 @@ export function ShareSheet({
     setCopied(false);
     setCopyFailed(false);
     setNameError(false);
-  }, [includeNames, shareName, selectedId]);
+  }, [includeTitles, shareName, selectedId]);
 
   const choosePerson = (person: Person) => {
     setSelectedId(person.id);
@@ -59,13 +59,13 @@ export function ShareSheet({
   const handleCopy = async () => {
     if (!selectedPerson) return;
     const trimmed = shareName.trim();
-    if (includeNames && !trimmed) {
+    if (!trimmed) {
       setNameError(true);
       return;
     }
     setNameError(false);
     const code = encodeSharedCalendar(selectedPerson, {
-      includeNames,
+      includeTitles,
       name: trimmed,
     });
     const nextLink = buildShareUrl(code);
@@ -157,52 +157,50 @@ export function ShareSheet({
 
         <div className="switch-row">
           <div className="switch-row__text">
-            <span className="switch-row__title">Incluir nombres</span>
+            <span className="switch-row__title">
+              Incluir títulos de actividades
+            </span>
             <span className="switch-row__hint">
-              {includeNames
-                ? "Se comparten tu nombre y los títulos de las actividades."
-                : "Solo se comparten los horarios y estados."}
+              {includeTitles
+                ? "Los títulos viajan con el link. El nombre del calendario siempre se muestra."
+                : "Se ocultan los títulos. El nombre del calendario se muestra igual."}
             </span>
           </div>
           <Switch
-            checked={includeNames}
-            onChange={setIncludeNames}
-            label="Incluir nombres y títulos de actividades"
+            checked={includeTitles}
+            onChange={setIncludeTitles}
+            label="Incluir títulos de actividades"
           />
         </div>
 
-        {includeNames ? (
-          <FormField
-            label="Nombre para compartir"
-            htmlFor="share-name"
-            error={nameError ? "Escribí un nombre para enviar." : undefined}
-            hint="Así va a aparecer cuando abran el link. No cambia tu nombre local."
-          >
-            <input
-              id="share-name"
-              className="input"
-              value={shareName}
-              maxLength={40}
-              placeholder={selectedPerson.name}
-              data-autofocus
-              aria-invalid={nameError}
-              onChange={(event) => setShareName(event.target.value)}
-            />
-          </FormField>
-        ) : null}
+        <FormField
+          label="Nombre para compartir"
+          htmlFor="share-name"
+          error={nameError ? "Escribí un nombre para enviar." : undefined}
+          hint="Así va a aparecer cuando abran el link. No cambia tu nombre local."
+        >
+          <input
+            id="share-name"
+            className="input"
+            value={shareName}
+            maxLength={40}
+            placeholder={selectedPerson.name}
+            data-autofocus
+            aria-invalid={nameError}
+            onChange={(event) => setShareName(event.target.value)}
+          />
+        </FormField>
 
         <div className="share-preview">
           <span className="share-preview__kicker">Vista previa</span>
           <div className="share-preview__main">
             <Avatar
-              name={includeNames ? shareName || selectedPerson.name : "?"}
-              color={includeNames ? selectedPerson.color : "#D8F25D"}
+              name={shareName || selectedPerson.name}
+              color={selectedPerson.color}
             />
             <div>
               <div className="share-preview__name">
-                {includeNames
-                  ? shareName.trim() || selectedPerson.name
-                  : "Calendario sin nombres"}
+                {shareName.trim() || selectedPerson.name}
               </div>
               <div className="share-preview__meta">
                 {selectedPerson.events.length}{" "}
@@ -211,9 +209,9 @@ export function ShareSheet({
                   "actividad",
                   "actividades",
                 )}
-                {includeNames
+                {includeTitles
                   ? " con sus títulos"
-                  : " · solo horarios y estados"}
+                  : " · sin títulos de actividades"}
               </div>
             </div>
           </div>
@@ -229,15 +227,15 @@ export function ShareSheet({
 
         <div
           className={
-            includeNames ? "import-warning" : "privacy-note"
+            includeTitles ? "import-warning" : "privacy-note"
           }
         >
-          {includeNames ? (
+          {includeTitles ? (
             <>
               <IconAlert size={15} />
               <span>
-                El link incluye tu nombre y los títulos de tus actividades.
-                Cualquiera que lo tenga puede ver esa información y
+                El link incluye el nombre del calendario y los títulos de tus
+                actividades. Cualquiera que lo tenga puede ver esa información y
                 reenviarlo.
               </span>
             </>
@@ -245,8 +243,8 @@ export function ShareSheet({
             <>
               <IconLock size={15} />
               <span>
-                Se comparten los horarios y estados, sin tu nombre ni los
-                títulos de las actividades.
+                El link incluye el nombre del calendario, pero no los títulos de
+                las actividades. Se comparten los horarios y estados.
               </span>
             </>
           )}

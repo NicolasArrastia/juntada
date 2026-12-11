@@ -142,6 +142,7 @@ export interface SharedCalendarEvent {
 export interface SharedCalendar {
   v: 1;
   id: string;
+  /** Always present in new links. Optional to read old anonymous links. */
   name?: string;
   events: SharedCalendarEvent[];
 }
