@@ -1,0 +1,53 @@
+:root {
+  --paper: #eef1e8;
+  --surface: #fbfcf7;
+  --surface-2: #f4f7ee;
+  --surface-3: #e9eee1;
+  --ink: #1c241f;
+  --ink-soft: #526057;
+  --ink-faint: #78847b;
+  --line: #d8ded1;
+  --line-strong: #b8c2b6;
+  --highlighter: #d8f25d;
+  --violet: #5a4ce0;
+
+  --free: #d8f25d;
+  --maybe: #c9d6ff;
+  --hard: #ffd58c;
+  --busy: #f2ddd7;
+  --busy-stripe: #e9c2ba;
+
+  --danger: #b94136;
+  --danger-soft: #f8e3df;
+  --success: #236a48;
+  --success-soft: #e1f1e7;
+
+  --status-busy: #cd443c;
+  --status-hard: #ba7a12;
+  --status-maybe: #4f66d9;
+
+  --font-display: "Bricolage Grotesque Variable", "Arial Narrow", sans-serif;
+  --font-ui: "Instrument Sans Variable", "Segoe UI", sans-serif;
+
+  --radius-xs: 7px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+
+  --shadow-sheet:
+    5px 5px 0 0 #e4e9dc, 6px 6px 0 1px #cbd3c5;
+  --shadow-modal: 0 28px 80px rgba(18, 25, 20, 0.28);
+  --focus-ring:
+    0 0 0 2px var(--paper), 0 0 0 4px var(--ink), 0 0 0 7px var(--highlighter);
+
+  --page-width: 1480px;
+  --topbar-height: 76px;
+  --week-row-height: 26px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --ease-out: linear;
+  }
+}
